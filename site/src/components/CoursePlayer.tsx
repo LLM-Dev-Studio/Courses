@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import ReactMarkdown from "react-markdown";
+import { ReadAloud } from "read-aloud";
 import remarkGfm from "remark-gfm";
 
 import { markdownComponents } from "@/lib/markdown-components";
+import { applySpeechRules } from "@/lib/speech-rules";
 import { QuizQuestionnaire } from "@/components/QuizQuestionnaire";
 
 import {
@@ -64,8 +66,20 @@ interface CoursePlayerProps {
   lessons: LessonItem[];
 }
 
+const readAloudTheme = {
+  "--read-aloud-accent": "var(--jjs-green-800)",
+  "--read-aloud-bg": "var(--jjs-sand-50)",
+  "--read-aloud-fg": "var(--jjs-green-900)",
+  "--read-aloud-border": "var(--jjs-sand-300)",
+} as CSSProperties;
+
 function stripLeadingHeading(markdown: string): string {
   return markdown.replace(/^\s*#\s+.+\r?\n+/, "");
+}
+
+/** What the read-aloud voice speaks for a lesson: its title, then the body, with pronunciation hints applied. */
+function lessonSpeechMarkdown(lesson: { title: string; content: string }): string {
+  return applySpeechRules(`# ${lesson.title}\n\n${stripLeadingHeading(lesson.content)}`);
 }
 
 export default function CoursePlayer({
@@ -91,6 +105,8 @@ export default function CoursePlayer({
   }, [rawProgressSnapshot]);
   const [searchTerm, setSearchTerm] = useState("");
   const [isQuizComplete, setIsQuizComplete] = useState(false);
+  // Turned on by pressing Listen: each lesson read to the end is marked complete and the next one starts reading.
+  const [isContinuousListening, setIsContinuousListening] = useState(false);
 
   const selectedLesson = useMemo(
     () => lessons.find((lesson) => lesson.id === selectedLessonId) ?? lessons[0],
@@ -330,6 +346,25 @@ export default function CoursePlayer({
     });
     notifyProgressChanged();
     router.push(`/courses/${courseId}?lesson=${moduleStartLessonId}`);
+  };
+
+  const handleListenEnded = () => {
+    if (!completedSet.has(selectedLesson.id)) {
+      saveProgress(courseId, {
+        completedLessonIds: [...completedLessonIds, selectedLesson.id],
+        lastLessonId: selectedLesson.id,
+      });
+      clearCourseOutcome(courseId);
+      notifyProgressChanged();
+    }
+
+    // Stop at the end of the course, and at a quiz (the learner has to answer it themselves).
+    if (!nextLesson || nextLesson.lessonType === "quiz") {
+      setIsContinuousListening(false);
+    }
+    if (nextLesson) {
+      router.push(`/courses/${courseId}?lesson=${nextLesson.id}`);
+    }
   };
 
   const completeAndContinue = (forceQuizCompletion = false) => {
@@ -633,6 +668,17 @@ export default function CoursePlayer({
             </section>
           ) : (
             <article className="markdown-content max-w-none">
+              <ReadAloud
+                key={selectedLesson.id}
+                markdown={lessonSpeechMarkdown(selectedLesson)}
+                prefetchMarkdown={nextLesson && nextLesson.lessonType !== "quiz" ? lessonSpeechMarkdown(nextLesson) : undefined}
+                autoPlay={isContinuousListening}
+                onPlay={() => setIsContinuousListening(true)}
+                onStop={() => setIsContinuousListening(false)}
+                onEnded={handleListenEnded}
+                className="mb-6"
+                style={readAloudTheme}
+              />
               <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
                 {lessonBodyContent}
               </ReactMarkdown>

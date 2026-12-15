@@ -4,6 +4,10 @@ import HomeAvailableCourses from "@/app/HomeAvailableCourses";
 import { listCourses } from "@/lib/courses";
 import { sortByCreatedDesc } from "@/lib/course-filter";
 
+// Courses are read from a host-mounted volume at runtime (invisible to Next's
+// static analysis), so this page must never be statically generated.
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   const courses = sortByCreatedDesc(await listCourses());
   const isLocalRuntime = process.env.NODE_ENV !== "production";

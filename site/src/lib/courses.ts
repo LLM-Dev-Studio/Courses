@@ -5,8 +5,6 @@ import matter from "gray-matter";
 import { COURSES_ROOT, slugify } from "@/lib/course-paths";
 import { normalizeTags } from "@/lib/course-filter";
 
-const isProd = process.env.NODE_ENV === "production";
-
 export interface ManifestLesson {
   id: string;
   file: string;
@@ -423,10 +421,7 @@ export async function getCourseFolderPath(courseId: string): Promise<string | nu
   return null;
 }
 
-let listCoursesCache: CourseSummary[] | null = null;
-
 export async function listCourses(): Promise<CourseSummary[]> {
-  if (isProd && listCoursesCache) return listCoursesCache;
   const entries = await fs.readdir(COURSES_ROOT, { withFileTypes: true });
 
   const summaries: CourseSummary[] = [];
@@ -450,14 +445,10 @@ export async function listCourses(): Promise<CourseSummary[]> {
     });
   }
 
-  if (isProd) listCoursesCache = summaries;
   return summaries;
 }
 
-const courseByIdCache = new Map<string, CourseData | null>();
-
 export async function getCourseById(courseId: string): Promise<CourseData | null> {
-  if (isProd && courseByIdCache.has(courseId)) return courseByIdCache.get(courseId)!;
   const entries = await fs.readdir(COURSES_ROOT, { withFileTypes: true });
   const directoryEntries = entries.filter((entry) => entry.isDirectory());
 
@@ -558,10 +549,8 @@ export async function getCourseById(courseId: string): Promise<CourseData | null
       modules,
       lessons,
     };
-    if (isProd) courseByIdCache.set(courseId, result);
     return result;
   }
 
-  if (isProd) courseByIdCache.set(courseId, null);
   return null;
 }

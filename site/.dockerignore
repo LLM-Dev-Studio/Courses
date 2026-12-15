@@ -1,0 +1,14 @@
+node_modules
+.next
+.git
+.gitignore
+coverage
+scripts
+playwright-report
+test-results
+npm-debug.log*
+*.log
+.env*
+Dockerfile
+.dockerignore
+docker-compose.yml

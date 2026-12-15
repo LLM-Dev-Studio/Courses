@@ -3,8 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "read-aloud-assets": "read-aloud-assets public/read-aloud",
+    "predev": "npm run read-aloud-assets",
     "dev": "next dev --webpack",
-    "build": "next build",
+    "prebuild": "npm run read-aloud-assets",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
@@ -14,10 +17,11 @@
   "dependencies": {
     "gray-matter": "^4.0.3",
     "jszip": "^3.10.1",
-    "next": "16.2.6",
+    "next": "^16.2.6",
     "react": "19.2.6",
     "react-dom": "19.2.6",
     "react-markdown": "^10.1.0",
+    "read-aloud": "file:vendor/read-aloud-0.3.2.tgz",
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {

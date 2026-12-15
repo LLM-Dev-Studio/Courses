@@ -1,0 +1,13 @@
+services:
+  course-site:
+    image: jjswaste/jjs-course-site:0.1.0
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - COURSES_DIR=/courses
+    volumes:
+      # Host folder the team copies course folders into (read-only for the app).
+      - /srv/jjs-courses/courses:/courses:ro
+    ports:
+      # Localhost only; the existing reverse proxy forwards to this.
+      - "127.0.0.1:3000:3000"

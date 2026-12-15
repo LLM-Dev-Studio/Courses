@@ -5,7 +5,7 @@ A local-first course platform for authoring and delivering markdown-based traini
 ## Repository Layout
 
 - `site/` - Next.js application (App Router, TypeScript)
-- `courses/` - Course content in markdown/frontmatter
+- `Courses/` - Course content in markdown/frontmatter
 - `.github/workflows/` - CI pipeline definitions
 
 ## Features
@@ -46,7 +46,7 @@ npm run test:e2e
 
 ## Content Authoring
 
-See `courses/README.md` for course structure and conventions.
+See the `Courses/How to Create Courses` course for course structure and conventions.
 
 ## Contributing
 
