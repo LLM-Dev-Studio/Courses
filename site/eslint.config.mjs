@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // read-aloud voice assets, copied in by `npm run read-aloud-assets`:
+    "public/read-aloud/**",
   ]),
 ]);
 

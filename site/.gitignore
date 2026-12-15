@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# read-aloud TTS assets (installed by `npm run read-aloud-assets`; model is ~92 MB)
+/public/read-aloud

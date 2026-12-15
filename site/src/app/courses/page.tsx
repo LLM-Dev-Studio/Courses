@@ -4,6 +4,10 @@ import { listCourses } from "@/lib/courses";
 import { sortByTitleAsc } from "@/lib/course-filter";
 import CourseCatalogGrid from "@/app/courses/CourseCatalogGrid";
 
+// Courses are read from a host-mounted volume at runtime (invisible to Next's
+// static analysis), so this page must never be statically generated.
+export const dynamic = "force-dynamic";
+
 export default async function CoursesPage() {
   const courses = sortByTitleAsc(await listCourses());
 
